@@ -3,7 +3,26 @@
     "allow": [
       "Bash(npm --version)",
       "Bash(npx --version)",
-      "Bash(npx create-next-app@latest *)"
+      "Bash(npx create-next-app@latest *)",
+      "Bash(npm install *)",
+      "Bash(psql -U postgres -c \"SELECT 1 FROM pg_database WHERE datname='rasadrodis'\")",
+      "Bash(where psql *)",
+      "Read(//c/Program Files/**)",
+      "Bash(npx prisma *)",
+      "Bash(npx tsc *)",
+      "Bash(npm run *)",
+      "Bash(disown)",
+      "Bash(npx tsx *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:3000)",
+      "WebFetch(domain:localhost)",
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(railway whoami *)",
+      "Bash(vercel whoami *)",
+      "Bash(gh auth *)",
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git reset *)",
+      "Bash(git commit -m ' *)"
     ]
   }
 }
