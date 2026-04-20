@@ -1,0 +1,9 @@
+export const TIMER_DURATION = 60; // seconds
+export const MIN_QUESTIONS = 3;
+export const MAX_QUESTIONS = 36;
+export const DEFAULT_QUESTIONS = 12;
+export const MAX_TEAMS = 8;
+export const MIN_TEAMS = 2;
+export const DEFAULT_MAX_TEAMS = 2;
+export const MAX_TEAM_MEMBERS = 6;
+export const ROOM_CODE_LENGTH = 6;

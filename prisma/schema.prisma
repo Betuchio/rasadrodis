@@ -1,0 +1,140 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String?  @unique
+  passwordHash String?
+  displayName  String
+  isGuest      Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  hostedRooms Room[]       @relation("RoomHost")
+  teamMembers TeamMember[]
+  answers     Answer[]
+  messages    Message[]
+}
+
+model Room {
+  id            String     @id @default(cuid())
+  code          String     @unique
+  name          String
+  hostId        String
+  status        RoomStatus @default(WAITING)
+  maxTeams      Int        @default(2)
+  questionCount Int        @default(12)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  host  User   @relation("RoomHost", fields: [hostId], references: [id])
+  teams Team[]
+  games Game[]
+}
+
+model Team {
+  id        String   @id @default(cuid())
+  name      String
+  roomId    String
+  createdAt DateTime @default(now())
+
+  room     Room         @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  members  TeamMember[]
+  answers  Answer[]
+  messages Message[]
+
+  @@unique([roomId, name])
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  teamId    String
+  userId    String
+  isCaptain Boolean  @default(false)
+  joinedAt  DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+}
+
+model Game {
+  id        String     @id @default(cuid())
+  roomId    String
+  status    GameStatus @default(IN_PROGRESS)
+  createdAt DateTime   @default(now())
+
+  room      Room           @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  questions GameQuestion[]
+}
+
+model Question {
+  id         String   @id @default(cuid())
+  text       String
+  answer     String
+  category   String?
+  difficulty Int      @default(1)
+  createdAt  DateTime @default(now())
+
+  gameQuestions GameQuestion[]
+}
+
+model GameQuestion {
+  id         String    @id @default(cuid())
+  gameId     String
+  questionId String
+  orderNum   Int
+  shownAt    DateTime?
+  closedAt   DateTime?
+
+  game     Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id])
+  answers  Answer[]
+
+  @@unique([gameId, orderNum])
+}
+
+model Answer {
+  id             String   @id @default(cuid())
+  gameQuestionId String
+  teamId         String
+  submittedById  String
+  text           String
+  isCorrect      Boolean?
+  submittedAt    DateTime @default(now())
+
+  gameQuestion GameQuestion @relation(fields: [gameQuestionId], references: [id], onDelete: Cascade)
+  team         Team         @relation(fields: [teamId], references: [id])
+  submittedBy  User         @relation(fields: [submittedById], references: [id])
+
+  @@unique([gameQuestionId, teamId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  teamId    String
+  userId    String
+  text      String
+  createdAt DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+}
+
+enum RoomStatus {
+  WAITING
+  PLAYING
+  FINISHED
+}
+
+enum GameStatus {
+  IN_PROGRESS
+  FINISHED
+}
